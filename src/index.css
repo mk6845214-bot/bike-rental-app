@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #12151b 0%, #1b1f27 100%);
+  color: #f4f1ea;
+}
+
+::selection {
+  background: rgba(255, 138, 52, 0.35);
+  color: #f4f1ea;
+}

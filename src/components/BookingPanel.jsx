@@ -1,14 +1,30 @@
-import React, { useMemo, useState } from "react";
-import { X, MapPin, Clock, Check } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { X, MapPin, Clock, Check, Sparkles, ShieldCheck } from "lucide-react";
 import { C } from "../theme";
 import { useOdometer } from "../hooks/useOdometer";
 import VehiclePhoto from "./VehiclePhoto";
 
-export default function BookingPanel({ bike, onClose }) {
+const CITY_PRESETS = {
+  chennai: { stations: ["Marina Bay", "Tidel Park", "ECR Pier"], defaultSpot: "Marina Bay" },
+  mumbai: { stations: ["Marine Drive", "Bandra", "Lower Parel"], defaultSpot: "Marine Drive" },
+  bangalore: { stations: ["Indiranagar", "Koramangala", "Whitefield"], defaultSpot: "Koramangala" },
+  delhi: { stations: ["Connaught Place", "Saraswati Colony", "Cyber Hub"], defaultSpot: "Connaught Place" },
+};
+
+export default function BookingPanel({ bike, city, onClose }) {
   const [hours, setHours] = useState(4);
   const [step, setStep] = useState("form"); // form | confirmed
-  const total = useMemo(() => Math.round(bike.price * hours * 0.98), [bike, hours]);
-  const animatedTotal = useOdometer(total, 400);
+  const [selectedSpot, setSelectedSpot] = useState(CITY_PRESETS[city]?.defaultSpot || "Marina Bay");
+  const [rideStyle, setRideStyle] = useState("Scenic");
+  const [addOns, setAddOns] = useState({ helmet: true, premium: false });
+  const preset = CITY_PRESETS[city] || CITY_PRESETS.chennai;
+  const addOnTotal = (addOns.helmet ? 18 : 0) + (addOns.premium ? 35 : 0);
+  const baseTotal = useMemo(() => Math.round(bike.price * hours * 0.98 + addOnTotal), [bike, hours, addOnTotal]);
+  const animatedTotal = useOdometer(baseTotal, 400);
+
+  useEffect(() => {
+    setSelectedSpot(preset.defaultSpot);
+  }, [preset.defaultSpot]);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" style={{ fontFamily: "Inter" }}>
@@ -48,8 +64,64 @@ export default function BookingPanel({ bike, onClose }) {
                   {bike.name}
                 </div>
                 <div style={{ color: C.slate }} className="text-xs flex items-center gap-1 mt-1">
-                  <MapPin size={12} /> Pickup: Nearest station, 0.4 km
+                  <MapPin size={12} /> Pickup: {selectedSpot}, 0.4 km
                 </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+              <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em]" style={{ color: C.slate }}>
+                <Sparkles size={13} color={C.amber} />
+                Advanced ride options
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['Scenic', 'Fastest', 'Calm'].map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => setRideStyle(option)}
+                    className="rounded-full px-3 py-1.5 text-xs transition"
+                    style={{
+                      background: rideStyle === option ? `${C.amber}22` : C.asphalt2,
+                      color: rideStyle === option ? C.cream : C.slate,
+                      border: rideStyle === option ? `1px solid ${C.amber}` : `1px solid ${C.line}`,
+                    }}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+              <label className="mt-3 flex flex-col gap-1 text-xs" style={{ color: C.slate }}>
+                Pickup station
+                <select
+                  value={selectedSpot}
+                  onChange={(event) => setSelectedSpot(event.target.value)}
+                  className="rounded-lg border px-3 py-2 text-sm outline-none"
+                  style={{ background: C.asphalt2, border: `1px solid ${C.line}`, color: C.cream }}
+                >
+                  {preset.stations.map((station) => (
+                    <option key={station} value={station} style={{ background: C.asphalt2 }}>
+                      {station}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="mt-3 flex flex-col gap-2">
+                <button
+                  onClick={() => setAddOns((prev) => ({ ...prev, helmet: !prev.helmet }))}
+                  className="flex items-center justify-between rounded-xl border px-3 py-2 text-sm"
+                  style={{ border: `1px solid ${C.line}`, background: addOns.helmet ? `${C.teal}14` : C.asphalt2, color: C.cream }}
+                >
+                  <span>Helmet included</span>
+                  <span style={{ color: C.teal }}>+₹18</span>
+                </button>
+                <button
+                  onClick={() => setAddOns((prev) => ({ ...prev, premium: !prev.premium }))}
+                  className="flex items-center justify-between rounded-xl border px-3 py-2 text-sm"
+                  style={{ border: `1px solid ${C.line}`, background: addOns.premium ? `${C.amber}20` : C.asphalt2, color: C.cream }}
+                >
+                  <span className="flex items-center gap-2"><ShieldCheck size={14} color={C.amber} /> Priority unlock</span>
+                  <span style={{ color: C.amber }}>+₹35</span>
+                </button>
               </div>
             </div>
 
@@ -106,6 +178,14 @@ export default function BookingPanel({ bike, onClose }) {
                 <span>₹{bike.price}/hr &times; {hours}h</span>
               </div>
               <div className="flex justify-between text-xs" style={{ color: C.slate }}>
+                <span>Plan</span>
+                <span style={{ color: C.cream }}>{rideStyle}</span>
+              </div>
+              <div className="flex justify-between text-xs" style={{ color: C.slate }}>
+                <span>Extras</span>
+                <span style={{ color: C.cream }}>{addOns.helmet ? "Helmet" : "-"}{addOns.premium ? " + Priority" : ""}</span>
+              </div>
+              <div className="flex justify-between text-xs" style={{ color: C.slate }}>
                 <span>Member discount</span>
                 <span style={{ color: C.teal }}>-2%</span>
               </div>
@@ -148,7 +228,7 @@ export default function BookingPanel({ bike, onClose }) {
               You're all set!
             </h4>
             <p style={{ color: C.slate }} className="text-sm max-w-xs">
-              {bike.name} is reserved for {hours} {hours === 1 ? "hour" : "hours"}. Your unlock
+              {bike.name} is reserved for {hours} {hours === 1 ? "hour" : "hours"} with a {rideStyle.toLowerCase()} plan at {selectedSpot}. Your unlock
               code will be texted 10 minutes before pickup.
             </p>
             <div

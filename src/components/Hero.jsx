@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronRight, Compass, ShieldCheck } from "lucide-react";
 import { C } from "../theme";
 import BikeGlyph from "./BikeGlyph";
 
@@ -60,7 +60,9 @@ export default function Hero({ onExplore }) {
             }}
             className="px-6 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 hover:brightness-110 active:scale-95 transition"
           >
-            Find a bike <ChevronRight size={16} />
+            <Compass size={16} />
+            Explore city rides
+            <ChevronRight size={16} />
           </button>
           <div className="flex items-center gap-2" style={{ color: C.slate }}>
             <ShieldCheck size={18} color={C.teal} />
